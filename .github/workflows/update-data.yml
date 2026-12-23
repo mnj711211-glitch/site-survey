@@ -1,0 +1,52 @@
+# 放到 repo 的 .github/workflows/update-data.yml
+# 由 GitHub 代抓政府開放資料到 data/，瀏覽器直連失敗時會改用這份
+name: update-data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */3 * * *'
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: boreholes
+        run: |
+          mkdir -p data
+          if curl -fsSL --retry 3 -m 90 "https://www.gsmma.gov.tw/uploads/17503844515568fWuXe2C.csv" -o tmp.csv && [ -s tmp.csv ]; then mv tmp.csv data/boreholes.csv; else echo "::warning::鑽井資料抓取失敗，保留舊檔"; rm -f tmp.csv; fi
+      - name: flood sensors
+        run: |
+          cat > fetch.py <<'PY'
+          import json, urllib.parse, urllib.request
+          q = {'$top': '500', '$filter': "substringof('淹水',name)",
+               '$expand': 'Thing($expand=Locations),Observations($orderby=phenomenonTime desc;$top=1)'}
+          u = 'https://sta.colife.org.tw/STA_WaterResource_v2/v1.0/Datastreams?' + urllib.parse.urlencode(q, safe='$(),')
+          out = []
+          for _ in range(40):
+              if not u: break
+              j = json.load(urllib.request.urlopen(u, timeout=90))
+              for d in j['value']:
+                  t = d.get('Thing') or {}; p = t.get('properties') or {}; o = (d.get('Observations') or [None])[0]
+                  g = d.get('observedArea') or {}
+                  if g.get('type') != 'Point':
+                      l = t.get('Locations') or []
+                      g = l[0]['location'] if l else {}
+                  if g.get('type') == 'Point':
+                      x = g['coordinates']
+                      out.append(dict(n=p.get('stationName') or '感測站', a=p.get('authority') or '', la=x[1], ln=x[0],
+                                      v=o['result'] if o else None, t=o['phenomenonTime'] if o else ''))
+              u = j.get('@iot.nextLink')
+          if out:
+              json.dump(out, open('data/flood.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+          print(len(out), '站')
+          PY
+          python3 fetch.py || echo "::warning::淹水資料抓取失敗，保留舊檔"
+          rm -f fetch.py
+      - name: commit
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add data
+          git diff --cached --quiet || (git commit -m "update data" && git push)
