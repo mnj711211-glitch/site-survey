@@ -20,7 +20,7 @@ input[type=range]{padding:0;accent-color:var(--g)}label{display:block;font-size:
 main{max-width:760px;margin:auto}section.tab{display:none}section.tab.on{display:block}
 .pad{padding:14px 16px}h2{font-size:19px;margin:22px 0 8px}h2:first-child{margin-top:4px}
 #map{height:46vh;min-height:280px;background:var(--soft);z-index:0}
-.seg{display:flex;border-bottom:1px solid var(--line)}.seg button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--mut);background:#fff;padding:8px 4px}.seg .on{color:var(--g);border-color:var(--g)}
+.seg{display:flex;border-bottom:1px solid var(--line)}.seg button{flex:1;white-space:nowrap;font-size:15px;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--mut);background:#fff;padding:8px 4px}.seg .on{color:var(--g);border-color:var(--g)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1 1 auto}
 .g3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .big{font-size:26px;font-weight:700;line-height:1.25}.note{font-size:14px;color:var(--mut);margin:6px 0}.warn{color:var(--hot);font-weight:600}
@@ -37,7 +37,7 @@ nav button{flex:1;border:0;border-radius:0;min-height:58px;color:var(--mut)}nav 
 .pin{background:#fff;border:3px solid var(--g);border-radius:50%}.eq{background:var(--g);color:#fff;border-radius:50%;text-align:center;font:700 13px/26px system-ui}.eq.on{background:var(--hot)}
 #map{background-image:linear-gradient(#d5e0dc 1px,transparent 1px),linear-gradient(90deg,#d5e0dc 1px,transparent 1px);background-size:24px 24px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding:6px 12px;font-size:15px}.chips .on{background:var(--g);color:#fff}
-#pre{background:#ffe9a8;color:#4a3500;padding:10px 16px;font-size:14px}.todo{background:#fdeee9;border-radius:8px;padding:12px 14px;margin:0 0 12px}.todo b{color:var(--hot)}
+#pre{background:#ffe9a8;color:#4a3500;padding:10px 16px;font-size:14px}summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600;color:var(--g)}.todo{background:#fdeee9;border-radius:8px;padding:12px 14px;margin:0 0 12px}.todo b{color:var(--hot)}
 #v3{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:#dfeaf0}#v3.on{display:flex}#v3c{flex:1;min-height:0;touch-action:none}#v3 .bot{background:#fff;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
 #rep table{width:100%;border-collapse:collapse}#rep td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}#rep td:first-child{width:36%;color:var(--mut)}#rep h1{font-size:26px;margin:0 0 4px}
 #rep figure{margin:12px 0;break-inside:avoid}#rep img{width:100%;max-height:120mm;object-fit:contain;object-position:left}
@@ -48,15 +48,19 @@ nav button{flex:1;border:0;border-radius:0;min-height:58px;color:var(--mut)}nav 
 <main>
 <section class="tab on" id="t-map">
  <div id="map"></div>
- <div class="seg" id="modes"><button data-m="site" class="on">基地資訊</button><button data-m="meas">量測</button><button data-m="eq">擺設備</button><button data-m="pv">排板</button></div>
+ <div class="seg" id="modes"><button data-m="site" class="on">基地資訊</button><button data-m="meas">量測</button><button data-m="eq">擺設備</button><button data-m="pv">排板</button><button data-m="ld">承重</button></div>
  <div class="pad" id="p-site">
   <div class="row"><button class="p live" id="gps">用手機定位</button><button id="base">切換地圖／空照</button></div>
   <div class="chips" id="ov"></div><p class="note" id="ovn"></p>
   <div id="pos" class="note">按「用手機定位」，或直接點地圖選基地。</div>
   <h2>行政區與地質圖資</h2><div id="geo" class="note">選好基地後顯示。</div>
   <h2>附近淹水感測</h2><div id="flood" class="note">選好基地後顯示。</div>
-  <h2>附近地質鑽井</h2><div id="bore" class="note">選好基地後顯示。</div>
-  <div class="row"><label class="btn" for="csv">手動匯入鑽井 CSV</label><input id="csv" type="file" accept=".csv,text/csv" hidden></div>
+  <h2>附近工程鑽探</h2>
+  <p class="note">紅圈是別人蓋房子、做工程時鑽過的孔，可以參考附近土層軟硬。</p>
+  <div class="row"><button id="drill">在地圖上看鑽孔</button><a class="btn" target="_blank" rel="noopener" href="https://geotech.gsmma.gov.tw/imoeagis/Home/Map">查柱狀圖和 N 值</a></div>
+  <p class="note">官方圖台用電腦操作比較順。放大到案場，點最近的紅點看柱狀圖，再把孔號、土層、N 值和水位記到「紀錄」。隔壁的孔不等於你的地，不能代替基地鑽探。</p>
+  <details><summary>地下水觀測井（區域參考）</summary><div id="bore" class="note">選好基地後顯示。</div>
+  <div class="row"><label class="btn" for="csv">手動匯入觀測井 CSV</label><input id="csv" type="file" accept=".csv,text/csv" hidden></div></details>
   <h2>官方圖台</h2>
   <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://dra.ncdr.nat.gov.tw/">3D 災害潛勢地圖</a><a class="btn" target="_blank" rel="noopener" href="https://www.geologycloud.tw/">地質雲</a></div>
   <p class="note">淹水潛勢圖還沒有可直接套疊的來源，請在圖台查完，把結果記到「紀錄」。</p>
@@ -78,6 +82,12 @@ nav button{flex:1;border:0;border-radius:0;min-height:58px;color:var(--mut)}nav 
    <label>旋轉 <span id="e-rv"></span><input id="e-r" type="range" min="0" max="359"></label>
    <div class="row"><button id="arP" class="p">開相機看實際大小</button><button id="edel">刪除</button></div><p class="note ars"></p>
   </div>
+ </div>
+ <div class="pad" id="p-ld" hidden>
+  <div class="big" id="ldr">填入設備重量和基礎尺寸</div><p class="note" id="ldn"></p>
+  <div class="g2"><label>設備總重 噸<input id="l-t" type="number" step="0.1" min="0" inputmode="decimal"></label><label>基礎厚度 m<input id="l-h" type="number" step="0.05" min="0" inputmode="decimal"></label><label>基礎長 m<input id="l-l" type="number" step="0.1" min="0" inputmode="decimal"></label><label>基礎寬 m<input id="l-w" type="number" step="0.1" min="0" inputmode="decimal"></label></div>
+  <label style="margin-top:10px">技師給的容許支承力 噸/m²（沒有就空白）<input id="l-q" type="number" step="0.1" min="0" inputmode="decimal"></label>
+  <p class="note">重量請用原廠規格，含電池和附屬設備。這裡假設重量平均分布，混凝土以每立方公尺 2.4 噸計。沒有計入地震、風力、偏心和沉陷，只供初估，基礎設計要由技師簽證。</p>
  </div>
  <div class="pad" id="p-pv" hidden>
   <div class="big" id="pvr">先到「量測」圈出屋頂或空地</div><p class="note" id="pvn"></p>
@@ -148,7 +158,7 @@ async function env(){const k=c,s=k.site;if(!s)return;
  geoInfo(s).then(g=>{if(same()){k.env.geo=g;envShow();save()}});
  flood(s).then(l=>{if(!same())return;if(!l){k.env.flood=null;k.env.floodErr='淹水感測資料這次抓不到'}else{k.env.floodErr='';k.env.flood={at:now(),l:l.map(o=>({...o,d:dist(s,[o.la,o.ln])})).sort((a,b)=>a.d-b.d).slice(0,3)}}envShow();save()});
  (async()=>{bores=bores||await grab(['data/boreholes.csv','https://www.gsmma.gov.tw/uploads/17503844515568fWuXe2C.csv'],csv);if(!same())return;
-  if(!bores){k.env.bore=null;k.env.boreErr='鑽井資料這次抓不到。可到 data.gov.tw/dataset/16799 下載 CSV，再用下面按鈕匯入';return envShow()}
+  if(!bores){k.env.bore=null;k.env.boreErr='觀測井資料這次抓不到。可到 data.gov.tw/dataset/16799 下載 CSV，再用下面按鈕匯入';return envShow()}
   const[x,y]=toTM(...s);k.env.boreErr='';k.env.bore={at:now(),l:bores.map(o=>({...o,d:Math.hypot(o.x-x,o.y-y)})).sort((a,b)=>a.d-b.d).slice(0,3)};envShow();save()})()}
 const lt=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})};
 function gHtml(){const g=c.env.geo;if(!g)return '<p class="note">選好基地後顯示。</p>';const x=[['行政區',g.adm],['地段',g.sec],['土壤液化潛勢',g.liq],['地質敏感區',g.sen]];return `<ul class="l">${x.map(([n,v])=>`<li><span>${n}</span><span class="v" style="white-space:normal">${v?esc(v):'<small>這次讀不到</small>'}</span></li>`).join('')}</ul><p class="note">從圖資讀出基地那一點，屬區域尺度，沒有標示不等於沒有風險，不能代替個案調查。</p>`}
@@ -161,9 +171,16 @@ const pHtml=()=>{if(!c.site)return'還沒選基地。';const t=toTM(...c.site);r
 function envShow(){$('pos').innerHTML=c.site?pHtml():'按「用手機定位」，或直接點地圖選基地。';$('geo').innerHTML=gHtml();$('flood').innerHTML=fHtml();$('bore').innerHTML=bHtml()}
 $('csv').onchange=async e=>{const b=e.target.files[0];e.target.value='';if(!b)return;try{const d=csv(await b.arrayBuffer());if(!d.length)throw 0;bores=d;say(`已匯入 ${d.length} 口鑽井`);env()}catch(x){say('這個 CSV 讀不到 TWD97 座標欄位')}};
 /* ---- 地圖 ---- */
+$('drill').onclick=()=>{const b=$('ov').children[0];if(!map.hasLayer(OV[0][3]))b.click();if(c.site)map.setView(c.site,16);else if(map.getZoom()<14)say('先定位，或把地圖放大到街道比例');$('map').scrollIntoView({behavior:'smooth'})};
+/* 承重試算 */
+const ldCalc=()=>{const d=c.ld||{},A=d.l*d.w,h=d.h||0;if(!(d.t>0&&A>0))return null;const e=d.t/A,k=2.4*h,o={e,k,s:e+k,A};if(d.q>0){o.ok=o.s<=d.q;o.need=d.q>k?d.t/(d.q-k):null}return o};
+const ldTxt=o=>{const d=c.ld;return`設備 ${f(o.e)}，加混凝土 ${f(o.k)}（噸/m²）。`+(d.q>0?(o.ok?`低於容許值 ${d.q} 噸/m²，用掉 ${Math.round(o.s/d.q*100)}%。`:`超過容許值 ${d.q} 噸/m²。`+(o.need?`同樣厚度下，基礎至少要 ${f(o.need,1)} m²（現在 ${f(o.A,1)} m²）。`:'光混凝土自重就超過，需要改善地盤或改用樁基礎，請找技師。')):'拿這個數字問技師，地盤撐不撐得住。')};
+function ldShow(){const o=ldCalc();$('ldr').textContent=o?`地面承受約 ${f(o.s)} 噸/m²`:'填入設備重量和基礎尺寸';$('ldn').textContent=o?ldTxt(o):'';$('ldn').classList.toggle('warn',!!o&&o.ok===false);for(const k of'tlwhq')if(document.activeElement!==$('l-'+k))$('l-'+k).value=c.ld?.[k]??''}
+for(const k of'tlwhq')$('l-'+k).oninput=e=>{const v=parseFloat(e.target.value);c.ld={...(c.ld||{}),[k]:v>=0?v:null};ldShow();save()};
 const nl=n=>L.tileLayer(`https://wmts.nlsc.gov.tw/wmts/${n}/default/GoogleMapsCompatible/{z}/{y}/{x}`,{maxNativeZoom:19,maxZoom:23,attribution:'內政部國土測繪中心'});
 const map=L.map('map',{zoomControl:true}).setView([23.7,120.96],7),emap=nl('EMAP'),photo=nl('PHOTO2').addTo(map),G=L.layerGroup().addTo(map),PVL=L.layerGroup().addTo(map),cvr=L.canvas({padding:.3});
 const OV=[['SoilLiquefaction2','土壤液化','紅色高、黃色中、綠色低潛勢。'],['GeoSensitive','地質敏感區','有上色的地方是圖示的敏感區範圍。'],['LANDSECT','地段','藍線是地段界線，不是單筆地號界線。']].map(o=>[...o,nl(o[0]).setOpacity(.55)]);
+OV.unshift(['DRILL','工程鑽孔','紅圈是工程鑽探孔位，放大到街道比例才會顯示。',L.tileLayer.wms('https://geomap.gsmma.gov.tw/mapguide/mapagent/mapagent.fcgi',{layers:'WMS/Engineering_drilling',format:'image/png',transparent:true,version:'1.1.1',crs:L.CRS.EPSG4326,tileSize:512,minZoom:14,maxZoom:23,attribution:'地質調查及礦業管理中心'})]);
 $('ov').innerHTML=OV.map((o,i)=>`<button data-i="${i}" aria-pressed="false">${o[1]}</button>`).join('');
 $('ov').onclick=e=>{const o=OV[e.target.dataset.i];if(!o)return;const on=map.hasLayer(o[3]);on?map.removeLayer(o[3]):o[3].addTo(map);e.target.classList.toggle('on',!on);e.target.setAttribute('aria-pressed',!on);$('ovn').textContent=OV.filter(x=>map.hasLayer(x[3])).map(x=>x[1]+'：'+x[2]).join(' ')};
 $('base').onclick=()=>{const a=map.hasLayer(photo);map.removeLayer(a?photo:emap);(a?emap:photo).addTo(map)};
@@ -185,7 +202,7 @@ function draw(){G.clearLayers();if(c.site)L.marker(c.site,{icon:icon('pin','',18
   a=L.polygon(o,{color:'#fff',dashArray:'5 5',weight:2,fillOpacity:.12,interactive:false}).addTo(G),z=L.polygon(b,{color:'#c8371b',weight:2,fillOpacity:.6,interactive:false}).addTo(G);
   L.marker(e.p,{draggable:true,icon:icon('eq'+(sel===i?' on':''),i+1)}).addTo(G).on('click',()=>{sel=i;setMode('eq');draw();eShow()}).on('drag',v=>{e.p=[v.latlng.lat,v.latlng.lng];a.setLatLngs(poly(e,+e.c).map(q=>geo(q,e.p)));z.setLatLngs(poly(e,0).map(q=>geo(q,e.p)))}).on('dragend',()=>{stale();draw();eList();save()})});
  $('mres').textContent=mtxt()||'在地圖上依序點出邊界';pvDraw()}
-function setMode(m){mode=m;for(const b of $('modes').children){b.classList.toggle('on',b.dataset.m==m);$('p-'+b.dataset.m).hidden=b.dataset.m!=m}if(m!='site')three().catch(()=>{})}
+function setMode(m){mode=m;for(const b of $('modes').children){b.classList.toggle('on',b.dataset.m==m);$('p-'+b.dataset.m).hidden=b.dataset.m!=m}if(m!='site'&&m!='ld')three().catch(()=>{})}
 $('modes').onclick=e=>{if(e.target.dataset.m)setMode(e.target.dataset.m)};
 $('mundo').onclick=()=>{c.pts.pop();stale();draw();save()};$('mclr').onclick=()=>{c.pts=[];stale();draw();save()};
 $('msave').onclick=()=>{const v=mtxt();if(!v)return say('至少點兩個點');c.ms.push({s:'地圖量測',v});mList();save()};
@@ -287,7 +304,7 @@ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const p=at(e);cur=[...p,.
 $('ref').oninput=paint;$('edu').onclick=()=>{ls.pop();paint()};$('edx').onclick=()=>$('ed').classList.remove('on');
 $('eds').onclick=()=>{if(ls.length>1&&!(parseFloat($('ref').value)>0)){$('ref').focus();return say('請輸入參考線的實際長度')}ep.l=ls;ep.ref=$('ref').value;ep.u=ls.length?cv.toDataURL('image/jpeg',.85):null;$('ed').classList.remove('on');pShow();save()};
 /* ---- 紀錄 ---- */
-const FD=[['name','案場名稱'],['client','客戶'],['date','現勘時間'],['who','現勘人員'],['addr','地址'],['contact','現場聯絡人'],['_','用電與併接'],['volt','供電電壓','低壓|高壓 11.4 kV|高壓 22.8 kV|特高壓|未確認'],['cap','契約容量 kW'],['tr','變壓器容量與台數'],['tap','可併接位置與開關容量'],['wire','配線路徑與距離'],['gnd','接地現況'],['_','場地與施工'],['use','設置位置','戶外地面|停車場|屋頂|室內|未確認'],['floor','地坪或屋頂材質'],['way','搬運動線、最窄寬度與吊車站位'],['near','鄰近建物、開口與易燃物'],['fire','消防設施'],['net','網路與通訊'],['_','環境風險'],['fl','淹水潛勢圖查詢結果'],['liq','土壤液化潛勢','高|中|低|無資料|未查'],['memo','其他備註',0,1]];
+const FD=[['name','案場名稱'],['client','客戶'],['date','現勘時間'],['who','現勘人員'],['addr','地址'],['contact','現場聯絡人'],['_','用電與併接'],['volt','供電電壓','低壓|高壓 11.4 kV|高壓 22.8 kV|特高壓|未確認'],['cap','契約容量 kW'],['tr','變壓器容量與台數'],['tap','可併接位置與開關容量'],['wire','配線路徑與距離'],['gnd','接地現況'],['_','場地與施工'],['use','設置位置','戶外地面|停車場|屋頂|室內|未確認'],['floor','地坪或屋頂材質'],['way','搬運動線、最窄寬度與吊車站位'],['near','鄰近建物、開口與易燃物'],['fire','消防設施'],['net','網路與通訊'],['_','環境風險'],['fl','淹水潛勢圖查詢結果'],['liq','土壤液化潛勢','高|中|低|無資料|未查'],['bh','參考鑽孔編號與距離'],['bw','地下水位（地表下 m）'],['bn','各深度土層與 N 值',0,1],['memo','其他備註',0,1]];
 function form(){$('form').innerHTML=FD.map(([k,n,o,t])=>k=='_'?`<h2>${n}</h2>`:`<label style="margin:10px 0">${n}${o?`<select id="r-${k}"><option value="">請選擇</option>${o.split('|').map(x=>`<option${c.rec[k]==x?' selected':''}>${x}</option>`).join('')}</select>`:t?`<textarea id="r-${k}" rows="4">${esc(c.rec[k])}</textarea>`:`<input id="r-${k}" value="${esc(c.rec[k])}">`}</label>`).join('')}
 $('form').oninput=e=>{c.rec[e.target.id.slice(2)]=e.target.value;if(e.target.id=='r-name')top_();save()};
 /* ---- 報告 ---- */
@@ -296,21 +313,21 @@ function plan(){if(!c.eq.length&&c.pts.length<3)return'';const o=c.pts[0]||c.eq[
  return `<h2>配置示意</h2><svg viewBox="0 0 680 ${f(H,0)}" width="100%" style="max-height:120mm" role="img" aria-label="設備配置示意圖">${B.length?pl(B,'fill="#eef4f1" stroke="#12211d" stroke-width="2"'):''}${(c.pv?.r?c.pv.r.c:[]).map(p=>pl(pq(c.pv.r,p),'fill="#2b5596" stroke="#fff" stroke-width=".5"')).join('')}${P.map(p=>pl(p[1],'fill="none" stroke="#51635d" stroke-dasharray="5 4"')).join('')}${P.map((p,i)=>{const q=loc(c.eq[i].p,o),[x,y]=t(q).split(',');return pl(p[0],'fill="#0b5d4b"')+`<text x="${x}" y="${+y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="#0b5d4b" stroke-width="3" paint-order="stroke">${i+1}</text>`}).join('')}<path d="M20 ${H-20}h${m*s}" stroke="#12211d" stroke-width="3"/><text x="20" y="${H-28}" font-size="14">${m} m（上方為北）</text></svg>`}
 const need=()=>[...[['name','案場名稱'],['volt','供電電壓'],['cap','契約容量'],['tr','變壓器'],['use','設置位置'],['way','搬運動線'],['gnd','接地'],['net','網路通訊'],['fl','淹水潛勢']].filter(x=>!c.rec[x[0]]).map(x=>x[1]),...(c.site?[]:['基地定位']),...(c.ph.length<3?[`現場照片（目前 ${c.ph.length} 張，建議至少 3 張）`]:[])];
 function report(){const nd=need();$('todo').innerHTML=nd.length?`<div class="todo"><b>離場前還缺 ${nd.length} 項</b><br>${nd.map(esc).join('、')}</div>`:'<p class="note">必填項目都齊了。</p>';const r=c.rec,rows=FD.filter(x=>x[0]!='_'&&x[0]!='name'&&r[x[0]]);
- $('rep').innerHTML=`<h1>${esc(r.name||'未命名案場')} 現勘報告</h1><table>${rows.map(x=>`<tr><td>${x[1]}</td><td>${esc(r[x[0]])}</td></tr>`).join('')}</table><h2>基地位置</h2><div>${pHtml()}</div><h2>行政區與地質圖資</h2>${gHtml()}<h2>附近淹水感測</h2>${fHtml()}<h2>附近地質鑽井</h2>${bHtml()}${plan()}${c.eq.length?`<table>${c.eq.map((e,i)=>`<tr><td>${i+1}. ${esc(e.n)}</td><td>寬 ${e.w} × 深 ${e.d} × 高 ${e.h} m，淨空 ${e.c} m</td></tr>`).join('')}</table>${clash().map(x=>`<p class="warn">${esc(x)}</p>`).join('')}`:''}${c.pv?.r?`<h2>太陽能排板估算</h2><table><tr><td>片數與容量</td><td>${c.pv.r.c.length} 片，${f(c.pv.r.c.length*pvo().p/1000,1)} kWp（每片 ${pvo().p} W）</td></tr><tr><td>年發電估算</td><td>${Math.round(c.pv.r.c.length*pvo().p/1000*pvo().y).toLocaleString()} 度，假設每 kWp ${pvo().y} 度</td></tr><tr><td>冬至 9 到 15 點平均遮蔽</td><td>${Math.round(winter()*100)}% 的板子，只計入已擺放的設備與建物</td></tr></table>`:''}${c.shot?`<figure><img src="${c.shot.u}" alt="3D 配置"><figcaption>3D 配置與陰影，${esc(c.shot.t)}</figcaption></figure>`:''}${c.ms.length?`<h2>量測結果</h2><table>${c.ms.map(m=>`<tr><td>${esc(m.s)}</td><td>${esc(m.v)}</td></tr>`).join('')}</table>`:''}${c.ph.length?`<h2>現場照片</h2>${c.ph.map((p,i)=>`<figure><img src="${p.u||p.o}" alt=""><figcaption>${i+1}. ${esc(p.n||'未填說明')}（${esc(p.t)}）</figcaption></figure>`).join('')}`:''}<p class="note">地圖、照片與 AR 量測皆為估算，設計與施工請以實測及原廠圖面為準。資料來源：經濟部水利署（民生公共物聯網）、經濟部地質調查及礦業管理中心、內政部國土測繪中心。</p>`}
+ $('rep').innerHTML=`<h1>${esc(r.name||'未命名案場')} 現勘報告</h1><table>${rows.map(x=>`<tr><td>${x[1]}</td><td>${esc(r[x[0]])}</td></tr>`).join('')}</table><h2>基地位置</h2><div>${pHtml()}</div><h2>行政區與地質圖資</h2>${gHtml()}<h2>附近淹水感測</h2>${fHtml()}${ldCalc()?`<h2>基礎承重初估</h2><table><tr><td>設備總重</td><td>${c.ld.t} 噸</td></tr><tr><td>基礎</td><td>${c.ld.l} × ${c.ld.w} m，厚 ${c.ld.h||0} m</td></tr><tr><td>地面承受</td><td>約 ${f(ldCalc().s)} 噸/m²。${ldTxt(ldCalc())}</td></tr></table><p class="note">未計地震、風力、偏心和沉陷，不能作為設計依據。</p>`:''}${plan()}${c.eq.length?`<table>${c.eq.map((e,i)=>`<tr><td>${i+1}. ${esc(e.n)}</td><td>寬 ${e.w} × 深 ${e.d} × 高 ${e.h} m，淨空 ${e.c} m</td></tr>`).join('')}</table>${clash().map(x=>`<p class="warn">${esc(x)}</p>`).join('')}`:''}${c.pv?.r?`<h2>太陽能排板估算</h2><table><tr><td>片數與容量</td><td>${c.pv.r.c.length} 片，${f(c.pv.r.c.length*pvo().p/1000,1)} kWp（每片 ${pvo().p} W）</td></tr><tr><td>年發電估算</td><td>${Math.round(c.pv.r.c.length*pvo().p/1000*pvo().y).toLocaleString()} 度，假設每 kWp ${pvo().y} 度</td></tr><tr><td>冬至 9 到 15 點平均遮蔽</td><td>${Math.round(winter()*100)}% 的板子，只計入已擺放的設備與建物</td></tr></table>`:''}${c.shot?`<figure><img src="${c.shot.u}" alt="3D 配置"><figcaption>3D 配置與陰影，${esc(c.shot.t)}</figcaption></figure>`:''}${c.ms.length?`<h2>量測結果</h2><table>${c.ms.map(m=>`<tr><td>${esc(m.s)}</td><td>${esc(m.v)}</td></tr>`).join('')}</table>`:''}${c.ph.length?`<h2>現場照片</h2>${c.ph.map((p,i)=>`<figure><img src="${p.u||p.o}" alt=""><figcaption>${i+1}. ${esc(p.n||'未填說明')}（${esc(p.t)}）</figcaption></figure>`).join('')}`:''}<p class="note">地圖、照片與 AR 量測皆為估算，設計與施工請以實測及原廠圖面為準。資料來源：經濟部水利署（民生公共物聯網）、經濟部地質調查及礦業管理中心、內政部國土測繪中心。</p>`}
 $('print').onclick=()=>{const t=document.title;document.title=(c.rec.name||'未命名案場')+' 現勘報告';print();document.title=t};
 $('copy').onclick=async()=>{const t=[`${c.rec.name||'未命名案場'} 現勘摘要`,...FD.filter(x=>x[0]!='_'&&x[0]!='name'&&c.rec[x[0]]).map(x=>`${x[1]}：${c.rec[x[0]]}`),c.site&&`座標：${c.site.map(v=>f(v,6)).join(', ')}`,...c.eq.map(e=>`${e.n}：${e.w}×${e.d}×${e.h} m`),c.env.geo?.adm&&`行政區：${c.env.geo.adm} ${c.env.geo.sec||''}`,c.env.geo?.liq&&`土壤液化：${c.env.geo.liq}`,c.pv?.r&&`排板估算：${c.pv.r.c.length} 片，${f(c.pv.r.c.length*pvo().p/1000,1)} kWp`,...c.ms.map(m=>`${m.s}：${m.v}`)].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);say('已複製，可以貼到 LINE')}catch(e){say('瀏覽器不允許複製')}};
 /* ---- 切換 ---- */
 $('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;for(const b of $('nav').children){b.classList.toggle('on',b===e.target);$('t-'+b.dataset.t).classList.toggle('on',b===e.target)}scrollTo(0,0);if(t=='map')map.invalidateSize();if(t=='rep')report()};
 function top_(){$('cases').innerHTML=cases.map(x=>`<option value="${x.id}"${x===c?' selected':''}>${esc(x.rec.name||'未命名案場')}</option>`).join('')}
-function use(x){if(c)put(c);c=x;c.env=c.env||{};sel=null;top_();draw();envShow();mList();eShow();pShow();form();if($('t-rep').classList.contains('on'))report();if(c.site)map.setView(c.site,19)}
+function use(x){if(c)put(c);c=x;c.env=c.env||{};ldShow();sel=null;top_();draw();envShow();mList();eShow();pShow();form();if($('t-rep').classList.contains('on'))report();if(c.site)map.setView(c.site,19)}
 $('cases').onchange=e=>use(cases.find(x=>x.id==e.target.value));
 $('add').onclick=()=>{const x=blank();cases.unshift(x);use(x);put(x);say('已開新案場')};
 $('bak').onclick=async()=>{const n=(c.rec.name||'未命名案場').replace(/[^\p{L}\d _-]/gu,'')+' 現勘備份.json',F1=new File([JSON.stringify({survey:2,case:c})],n,{type:'application/json'});try{if(navigator.canShare?.({files:[F1]}))return await navigator.share({files:[F1]})}catch(e){if(e.name=='AbortError')return}const a=document.createElement('a'),u=URL.createObjectURL(F1);a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);say('備份檔已下載')};
 /* 匯入檔可能來自別人，只收預期型別 */
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d,pt2=p=>Array.isArray(p)&&p.length==2&&p.every(v=>Number.isFinite(v))?[p[0],p[1]]:null,img=u=>typeof u=='string'&&/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(u)?u:null;
-function clean(x){const b=blank();for(const[k]of FD)if(k!='_'&&x.rec?.[k]!=null)b.rec[k]=String(x.rec[k]);b.site=pt2(x.site);b.pts=(x.pts||[]).map(pt2).filter(Boolean);b.ms=(x.ms||[]).map(m=>({s:String(m.s),v:String(m.v)}));b.eq=(x.eq||[]).filter(e=>pt2(e.p)).map(e=>({n:String(e.n),w:num(e.w,1),d:num(e.d,1),h:num(e.h,1),c:num(e.c),r:num(e.r),p:pt2(e.p)}));b.ph=(x.ph||[]).filter(p=>img(p.o)).map(p=>({t:String(p.t),n:String(p.n),o:p.o,u:img(p.u),l:(p.l||[]).map(a=>a.map(v=>num(v))),ref:num(p.ref)||''}));if(x.pv?.o){const o={};for(const k in PD)o[k]=k=='a'&&x.pv.o.a===''?'':num(x.pv.o[k],PD[k]);b.pv={o,r:null,old:1}}return b}
+function clean(x){const b=blank();for(const[k]of FD)if(k!='_'&&x.rec?.[k]!=null)b.rec[k]=String(x.rec[k]);b.site=pt2(x.site);b.pts=(x.pts||[]).map(pt2).filter(Boolean);b.ms=(x.ms||[]).map(m=>({s:String(m.s),v:String(m.v)}));b.eq=(x.eq||[]).filter(e=>pt2(e.p)).map(e=>({n:String(e.n),w:num(e.w,1),d:num(e.d,1),h:num(e.h,1),c:num(e.c),r:num(e.r),p:pt2(e.p)}));b.ph=(x.ph||[]).filter(p=>img(p.o)).map(p=>({t:String(p.t),n:String(p.n),o:p.o,u:img(p.u),l:(p.l||[]).map(a=>a.map(v=>num(v))),ref:num(p.ref)||''}));if(x.ld){b.ld={};for(const k of'tlwhq')b.ld[k]=x.ld[k]==null?null:num(x.ld[k])}if(x.pv?.o){const o={};for(const k in PD)o[k]=k=='a'&&x.pv.o.a===''?'':num(x.pv.o[k],PD[k]);b.pv={o,r:null,old:1}}return b}
 $('imp').onchange=async e=>{const F1=e.target.files[0];e.target.value='';if(!F1)return;try{const x=clean(JSON.parse(await F1.text()).case);cases.unshift(x);use(x);put(x);say('已匯入案場');env()}catch(err){say('這不是現勘助手的備份檔')}};
-function demo(){const x=blank(),o=[25.0665,121.6605],g=(a,b)=>geo([a,b],o);x.rec={name:'示範案場',client:'示範客戶',date:now(),volt:'高壓 11.4 kV',cap:'800',tr:'1000 kVA × 1',use:'屋頂',floor:'RC 平屋頂',way:'廠區大門寬 5 m，吊車可停北側'};x.site=o;x.pts=[g(-24,-14),g(24,-14),g(24,6),g(8,6),g(8,15),g(-24,15)];
+function demo(){const x=blank(),o=[25.0665,121.6605],g=(a,b)=>geo([a,b],o);x.rec={name:'示範案場',client:'示範客戶',date:now(),volt:'高壓 11.4 kV',cap:'800',tr:'1000 kVA × 1',use:'屋頂',floor:'RC 平屋頂',way:'廠區大門寬 5 m，吊車可停北側'};x.ld={t:30,l:8,w:3,h:.5,q:null};x.site=o;x.pts=[g(-24,-14),g(24,-14),g(24,6),g(8,6),g(8,15),g(-24,15)];
  x.eq=[['儲能櫃 1',1.1,1.4,2.4,1,0,18,10],['儲能櫃 2',1.1,1.4,2.4,1,0,21.5,10],['PCS 1',1,.8,2.1,1,0,14,10],['水塔 1',2,2,3,.5,0,-6,4],['鄰近建物 1',30,8,12,0,0,0,-22]].map(([n,w,d,h,q,r,a,b])=>({n,w,d,h,c:q,r,p:g(a,b)}));x.ms=[{s:'地圖量測',v:`面積 ${f(area(x.pts),1)} m²`}];
  if(framed)x.env={geo:{at:now(),adm:'新北市汐止區秀峰里',sec:'新峰段（FD1011）'},flood:{at:'2026-12-23 00:13',l:[{n:'汐止區新興路47號',a:'新北市政府水利局(智慧防汛)',d:dist(o,[25.06316,121.6571]),v:0,t:'2026-12-22T16:05:00Z'}]},boreErr:'預覽版不能連線查鑽井資料。'};
  cases.unshift(x);use(x);$('pvgo').click();put(x);if(!framed)env()}
